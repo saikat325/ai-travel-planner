@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Travel Planner — Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/dashboard.css">
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════════
+     SIDEBAR
+══════════════════════════════════════════════ -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-brand">
+    <span class="brand-icon">✈️</span>
+    <span class="brand-text">TravelAI<em>Pro</em></span>
+  </div>
+
+  <nav class="sidebar-nav">
+    <button class="nav-item active" onclick="showPanel('plan')">
+      <span class="nav-icon">🗺️</span><span class="nav-label">Plan Trip</span>
+    </button>
+    <button class="nav-item" onclick="showPanel('itinerary')">
+      <span class="nav-icon">📅</span><span class="nav-label">Itinerary</span>
+    </button>
+    <button class="nav-item" onclick="showPanel('budget')">
+      <span class="nav-icon">💰</span><span class="nav-label">Budget</span>
+    </button>
+    <button class="nav-item" onclick="showPanel('packing')">
+      <span class="nav-icon">🧳</span><span class="nav-label">Packing</span>
+    </button>
+    <button class="nav-item" onclick="showPanel('food')">
+      <span class="nav-icon">🍜</span><span class="nav-label">Food</span>
+    </button>
+    <button class="nav-item" onclick="showPanel('saved')">
+      <span class="nav-icon">❤️</span><span class="nav-label">Saved Trips</span>
+    </button>
+  </nav>
+
+  <div class="sidebar-footer">
+    <div class="user-chip" id="user-chip">
+      <div class="user-avatar" id="user-avatar">?</div>
+      <div class="user-info">
+        <div class="user-name" id="user-name">Loading...</div>
+        <div class="user-trips" id="user-trips">0 trips</div>
+      </div>
+    </div>
+    <button class="logout-btn" onclick="logout()">↩ Logout</button>
+  </div>
+</aside>
+
+<!-- ══════════════════════════════════════════════
+     TOPBAR
+══════════════════════════════════════════════ -->
+<header class="topbar">
+  <button class="sidebar-toggle" onclick="toggleSidebar()">☰</button>
+
+  <div class="topbar-right">
+    <div class="weather-chip" id="weather-chip">
+      <span id="wx-emoji">🌤️</span>
+      <span id="wx-temp">--°C</span>
+    </div>
+
+  </div>
+</header>
+
+<!-- ══════════════════════════════════════════════
+     MAIN CONTENT
+══════════════════════════════════════════════ -->
+<main class="main-content">
+
+  <!-- ── PANEL: Plan Trip ──────────────────────── -->
+  <!-- ── PANEL: Plan Trip ──────────────────────── -->
+  <section class="panel active" id="panel-plan">
+
+    <div class="plan-panel-grid">
+
+      <!-- ══ LEFT: Form ══ -->
+      <div class="plan-form-col">
+        <div class="plan-form-title">
+          <h1>Plan a New Trip <em>with AI</em></h1>
+          <p class="plan-sub">Fill in the details — our ai agent does the rest in seconds.</p>
+        </div>
+
+        <div class="card plan-form-card">
+          <div class="form-row">
+            <div class="form-group">
+              <label>🌍 Destination</label>
+              <input type="text" id="dest" placeholder="e.g. Kyoto, Goa, Paris" class="input-styled">
+            </div>
+            <div class="form-group">
+              <label>🏳️ Country</label>
+              <input type="text" id="country" placeholder="e.g. Japan, India, France" class="input-styled">
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>📅 Duration: <strong id="dur-label">5 days</strong></label>
+              <input type="range" id="duration" min="1" max="30" value="5" class="slider"
+                     oninput="document.getElementById('dur-label').textContent=this.value+' days'">
+            </div>
+            <div class="form-group">
+              <label>💵 Budget (USD): <strong id="budget-label">$1000</strong></label>
+              <input type="range" id="budget" min="200" max="10000" step="100" value="1000" class="slider"
+                     oninput="document.getElementById('budget-label').textContent='$'+Number(this.value).toLocaleString()">
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>🎒 Travel Style</label>
+              <div class="style-pills">
+                <button class="style-pill active" onclick="selectStyle(this,'backpacker')">🏕️ Backpacker</button>
+                <button class="style-pill" onclick="selectStyle(this,'balanced')">⚖️ Balanced</button>
+                <button class="style-pill" onclick="selectStyle(this,'luxury')">💎 Luxury</button>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>🎯 Interests</label>
+              <div class="interests-dropdown" id="interests-dropdown">
+                <button type="button" class="interests-trigger" onclick="toggleInterestsDropdown()">
+                  <span id="interests-label">Select interests…</span>
+                  <span class="interests-caret">▾</span>
+                </button>
+                <div class="interests-panel" id="interests-panel">
+                  <label class="interest-chip"><input type="checkbox" value="culture" onchange="updateInterestsLabel()"> 🏛️ Culture</label>
+                  <label class="interest-chip"><input type="checkbox" value="food" onchange="updateInterestsLabel()"> 🍜 Food</label>
+                  <label class="interest-chip"><input type="checkbox" value="adventure" onchange="updateInterestsLabel()"> 🧗 Adventure</label>
+                  <label class="interest-chip"><input type="checkbox" value="nature" onchange="updateInterestsLabel()"> 🌿 Nature</label>
+                  <label class="interest-chip"><input type="checkbox" value="beaches" onchange="updateInterestsLabel()"> 🏖️ Beaches</label>
+                  <label class="interest-chip"><input type="checkbox" value="shopping" onchange="updateInterestsLabel()"> 🛍️ Shopping</label>
+                  <label class="interest-chip"><input type="checkbox" value="photography" onchange="updateInterestsLabel()"> 📸 Photography</label>
+                  <label class="interest-chip"><input type="checkbox" value="nightlife" onchange="updateInterestsLabel()"> 🎉 Nightlife</label>
+                  <label class="interest-chip"><input type="checkbox" value="history" onchange="updateInterestsLabel()"> 📜 History</label>
+                  <label class="interest-chip"><input type="checkbox" value="wellness" onchange="updateInterestsLabel()"> 🧘 Wellness</label>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <button class="btn-generate" id="generate-btn" onclick="generateTrip()">
+            <span id="generate-label">✨ Generate AI Trip Plan</span>
+            <div class="generate-loader hidden" id="generate-loader">
+              <div class="dot-pulse"><div></div><div></div><div></div></div>
+              <span id="agent-status">Researching live data...</span>
+            </div>
+          </button>
+        </div>
+      </div>
+
+      <!-- ══ RIGHT: Weather ══ -->
+      <div class="plan-weather-col">
+        <div class="card weather-card" id="weather-card">
+          <div class="card-title">🌦️ Destination Weather</div>
+          <div class="weather-big" id="weather-big">
+            <div class="wx-main" id="wx-main">Enter destination above</div>
+            <div class="wx-details" id="wx-details"></div>
+          </div>
+          <div class="forecast-row" id="forecast-row"></div>
+          <div class="wx-advice" id="wx-advice"></div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ══ RECENTLY CREATED TRIP PLANS — full width ══ -->
+    <div class="recent-trips-section" id="recent-trips-section" style="display:none">
+      <div class="recent-trips-header">
+        <h2 class="recent-trips-title">🌍 Recently Created Trip Plans</h2>
+        <p class="recent-trips-sub">Click any trip to explore the full itinerary</p>
+      </div>
+      <div class="recent-trips-grid" id="recent-trips-grid"></div>
+    </div>
+
+  </section>
+  <!-- ── PANEL: Itinerary ─────────────────────── -->
+  <section class="panel" id="panel-itinerary">
+    <div class="panel-header">
+      <h1 id="itin-title">Day-by-Day Itinerary</h1>
+      <div class="panel-actions">
+        <button class="btn-sm" onclick="exportPDF()">📄 Export PDF</button>
+        <button class="btn-sm" onclick="shareTrip()">🔗 Share</button>
+      </div>
+    </div>
+    <div class="itin-overview card" id="itin-overview" style="display:none">
+      <p id="itin-overview-text"></p>
+      <div class="itin-meta" id="itin-meta"></div>
+    </div>
+    <div class="timeline" id="timeline">
+      <div class="empty-state">✈️ Generate a trip to see your itinerary here.</div>
+    </div>
+
+    <!-- Live events card -->
+    <div class="card live-events-card" id="live-events-card" style="display:none">
+      <div class="card-title">🎉 Live Events During Your Trip <span class="live-badge">⚡ Live</span></div>
+      <div id="live-events-content"></div>
+    </div>
+  </section>
+
+  <!-- ── PANEL: Budget ────────────────────────── -->
+  <section class="panel" id="panel-budget">
+    <div class="panel-header">
+      <h1>💰 Budget Dashboard</h1>
+    </div>
+    <div class="budget-grid">
+      <div class="card budget-overview-card">
+        <div class="card-title">Budget Breakdown</div>
+        <div class="budget-donut-wrap">
+          <canvas id="budget-chart" width="260" height="260"></canvas>
+          <div class="donut-center" id="donut-center">$0<br><small>total</small></div>
+        </div>
+        <div class="budget-legend" id="budget-legend"></div>
+      </div>
+
+      <div class="card expense-tracker-card">
+        <div class="card-title">📊 Expense Tracker</div>
+        <div class="add-expense-form">
+          <select id="exp-category" class="input-styled">
+            <option value="food">🍜 Food</option>
+            <option value="transport">🚗 Transport</option>
+            <option value="accommodation">🏨 Hotel</option>
+            <option value="activities">🎭 Activities</option>
+            <option value="shopping">🛍️ Shopping</option>
+            <option value="misc">📦 Misc</option>
+          </select>
+          <input type="number" id="exp-amount" placeholder="Amount ($)" class="input-styled">
+          <input type="text" id="exp-desc" placeholder="Description" class="input-styled">
+          <button class="btn-sm btn-add" onclick="addExpense()">+ Add</button>
+        </div>
+        <div class="expense-list" id="expense-list"></div>
+        <div class="expense-total">
+          Total spent: <strong id="total-spent">$0</strong> &nbsp;|&nbsp;
+          Remaining: <strong id="remaining" class="green">$0</strong>
+        </div>
+      </div>
+
+      <div class="card savings-card">
+        <div class="card-title">🤖 AI Budget Insights</div>
+        <div id="budget-insights"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── PANEL: Packing ───────────────────────── -->
+  <section class="panel" id="panel-packing">
+    <div class="panel-header">
+      <h1>🧳 Smart Packing List</h1>
+      <div class="panel-actions">
+        <div class="packing-progress-bar">
+          <div class="progress-fill" id="packing-fill" style="width:0%"></div>
+        </div>
+        <span id="packing-pct">0% packed</span>
+        <button class="btn-sm" onclick="printPacking()">🖨️ Print</button>
+      </div>
+    </div>
+    <div class="packing-grid" id="packing-grid">
+      <div class="empty-state">🧳 Generate a trip to get your smart packing list.</div>
+    </div>
+  </section>
+
+  <!-- ── PANEL: Food ──────────────────────────── -->
+  <section class="panel" id="panel-food">
+    <div class="panel-header">
+      <h1>🍜 Food Explorer</h1>
+    </div>
+    <div class="food-grid" id="food-grid">
+      <div class="empty-state">🍜 Generate a trip to discover local food.</div>
+    </div>
+  </section>
+
+  <!-- ── PANEL: Saved Trips ───────────────────── -->
+  <section class="panel" id="panel-saved">
+    <div class="panel-header">
+      <h1>❤️ Saved Trips</h1>
+    </div>
+    <div class="saved-grid" id="saved-grid">
+      <div class="empty-state">❤️ Your saved trips will appear here.</div>
+    </div>
+  </section>
+
+</main>
+
+<!-- ══════════════════════════════════════════════
+     AI CHAT WIDGET
+══════════════════════════════════════════════ -->
+<div class="chat-widget" id="chat-widget">
+  <button class="chat-toggle" onclick="toggleChat()" id="chat-toggle-btn">
+    <span class="chat-icon">🤖</span>
+    <span class="chat-pulse"></span>
+  </button>
+
+  <div class="chat-panel" id="chat-panel">
+    <div class="chat-header">
+      <div class="chat-header-left">
+        <span class="chat-avatar">🤖</span>
+        <div>
+          <div class="chat-title">TravelAI Assistant</div>
+          <div class="chat-subtitle">⚡ Powered by Tavily + Groq</div>
+        </div>
+      </div>
+      <button class="chat-close" onclick="toggleChat()">✕</button>
+    </div>
+
+    <div class="chat-messages" id="chat-messages">
+      <div class="chat-msg assistant">
+        <div class="msg-bubble">
+          👋 Hi! I'm TravelAI. Ask me anything about your trip — I can search live info too!<br><br>
+          Try: <em>"Hidden gems in Kyoto"</em> or <em>"Is it safe to go out at night?"</em>
+        </div>
+      </div>
+    </div>
+
+    <div class="chat-quick-replies" id="chat-quick">
+      <button onclick="sendQuick('Hidden gems not in guidebooks')">💎 Hidden gems</button>
+      <button onclick="sendQuick('Make this trip cheaper')">💰 Cut budget</button>
+      <button onclick="sendQuick('Is it safe to travel there now?')">🛡️ Safety now</button>
+      <button onclick="sendQuick('What events are happening during my trip?')">🎉 Live events</button>
+    </div>
+
+    <div class="chat-input-row">
+      <input type="text" id="chat-input" placeholder="Ask anything…" onkeydown="chatKeydown(event)">
+      <button class="chat-send" onclick="sendChat()">➤</button>
+    </div>
+  </div>
+</div>
+
+
+<script src="js/dashboard.js"></script>
+<!-- ── Add Activity Modal ───────────────────────────────────────── -->
+<div id="add-activity-modal" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,0.7);align-items:center;justify-content:center;">
+  <div class="add-activity-card">
+    <div class="add-activity-header">
+      <span>➕ Add Activity</span>
+      <button onclick="closeAddActivityModal()" style="background:none;border:none;color:var(--muted);font-size:1.3rem;cursor:pointer">✕</button>
+    </div>
+    <p style="font-size:0.83rem;color:var(--muted);margin-bottom:14px">Type a place or activity — AI will find the exact location and details automatically.</p>
+    <div class="form-row">
+      <label>Place / Activity name *</label>
+      <input id="add-activity-input" type="text" placeholder="e.g. Victoria Memorial, street food tour, yoga class" onkeydown="if(event.key==='Enter') submitAddActivity()">
+    </div>
+    <div class="form-row">
+      <label>Time <span style="color:#f26b6b">*</span> <span style="font-size:0.75rem;color:var(--muted)">(required — card auto-sorts by time)</span></label>
+      <div style="display:flex;gap:8px;align-items:center">
+        <select id="add-activity-hour" style="flex:1;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:10px 12px;color:var(--text);font-family:inherit;font-size:0.93rem;outline:none;cursor:pointer">
+          <option value="">-- Hour --</option>
+          <option value="1">1:00</option>
+          <option value="2">2:00</option>
+          <option value="3">3:00</option>
+          <option value="4">4:00</option>
+          <option value="5">5:00</option>
+          <option value="6">6:00</option>
+          <option value="7">7:00</option>
+          <option value="8">8:00</option>
+          <option value="9">9:00</option>
+          <option value="10">10:00</option>
+          <option value="11">11:00</option>
+          <option value="12">12:00</option>
+        </select>
+        <select id="add-activity-ampm" style="flex:1;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:10px 12px;color:var(--text);font-family:inherit;font-size:0.93rem;outline:none;cursor:pointer">
+          <option value="">-- AM/PM --</option>
+          <option value="AM">AM</option>
+          <option value="PM">PM</option>
+        </select>
+      </div>
+    </div>
+    <div id="add-activity-error" style="color:#f26b6b;font-size:0.82rem;min-height:18px;margin-bottom:6px"></div>
+    <div style="display:flex;gap:10px;justify-content:flex-end">
+      <button onclick="closeAddActivityModal()" class="btn-cancel-modal">Cancel</button>
+      <button id="add-activity-submit" onclick="submitAddActivity()" class="btn-submit-modal">✅ Add to Trip</button>
+    </div>
+  </div>
+</div>
+</body>
+</html>
